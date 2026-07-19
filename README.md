@@ -1,6 +1,24 @@
 # ReqChain
 
+**Requirements → Plans → Delivery, with full traceability.**
+
 Break down business requirements into linked **business** and **technical** plans, track dependencies, timelines, and progress across the full requirement lifecycle.
+
+[![Backend](https://img.shields.io/badge/backend-.NET%20%2F%20ASP.NET%20Core-512BD4)](#tech-stack)
+[![Frontend](https://img.shields.io/badge/frontend-React%20%2F%20Vite-61DAFB)](#tech-stack)
+[![Status](https://img.shields.io/badge/status-early%20development-orange)](#status)
+[![Dev Dashboard](https://img.shields.io/badge/dev-one--command%20startup-brightgreen)](#development-environment)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Core Features](#core-features)
+- [Tech Stack](#tech-stack)
+- [Development Environment](#development-environment)
+- [Data Model](#data-model-high-level)
+- [Project Structure](#project-structure)
+- [Roadmap](#roadmap)
+- [Status](#status)
 
 ## Overview
 
@@ -34,6 +52,57 @@ Built for teams that need traceability similar to a lightweight Requirements Tra
 - **Cache/Queue:** Redis (optional — for async status propagation / notifications)
 - **Frontend:** React / Next.js (admin & planning dashboard)
 - **Realtime:** SignalR (optional — live progress updates)
+
+## Development Environment
+
+The whole stack — API, frontend, database, cache, and tooling — runs from one `docker-compose.yml` in `reqChainDev/`. A browser-based **Dev Dashboard** sits on top of it so you don't have to remember `docker compose` commands.
+
+### Quick Start
+
+```bash
+git clone <this-repo>
+cd ReqChain/reqChainDev
+docker compose up -d dev-dashboard
+```
+
+Open **http://localhost:3000** → the Dev Dashboard. From there:
+
+- **Quick Start** — one click, auto-detects whether Docker is available on your machine and launches everything the right way (Docker if present, Localhost if not).
+- **All Docker / All Local / Mixed** — force every service into containers, run the app services (`backend`, `frontend`) on your host while infra (DB, Redis, etc.) stays containerized, or set the run mode per service and launch that exact combination.
+- **Per-service control** — start, stop, and tail live logs for any single service, and see at a glance whether it's actually running **in Docker**, **as a local process**, or **externally** (started outside the dashboard).
+
+No Docker installed? Skip straight to running services locally — see the **Local Mode** column below.
+
+### Services & Ports
+
+| Service | Purpose | URL | Docker | Local |
+|---|---|---|---|---|
+| **Dev Dashboard** | Control panel for this whole table | http://localhost:3000 | ✓ | `cd reqChainDev/dev-dashboard && npm install && npm run dev` |
+| **Backend API** | ASP.NET Core Web API | http://localhost:5000 | ✓ | `cd backend/ReqChain.API && dotnet run --urls=http://+:5000` |
+| **Frontend** | React / Vite app | http://localhost:3012 | ✓ | `cd frontend && npm install && npm run dev -- --port 3012` |
+| **Nginx** | Reverse proxy / docs | http://localhost:8080/docs/ | ✓ | — (Docker only) |
+| **Redis** | Cache / async messaging | `localhost:6379` | ✓ | — (Docker only) |
+| **Redis Insight** | Redis GUI | http://localhost:8001 | ✓ | — (Docker only) |
+| **SQL Server** | Primary database | `localhost:1433` (sa / see compose file) | ✓ | — (Docker only) |
+| **CloudBeaver** | DB GUI (SQL Server) | http://localhost:8978 | ✓ | — (Docker only) |
+
+> Infra services (Redis, SQL Server, Redis Insight, CloudBeaver, Nginx) always run in Docker — there's no meaningful "local" mode for them. Only `backend` and `frontend` support Local mode.
+
+### Manual Docker Compose (no dashboard)
+
+```bash
+cd reqChainDev
+docker compose up -d          # start everything
+docker compose ps             # check status
+docker compose logs -f backend
+docker compose down           # stop everything
+```
+
+### Environment Notes
+
+- The dashboard mounts the host's Docker socket (`/var/run/docker.sock`) to manage containers and reads `COMPOSE_FILE_PATH` to locate `reqChainDev/docker-compose.yml`.
+- SQL Server requires `ACCEPT_EULA=Y` and a strong `SA_PASSWORD` (set in `docker-compose.yml`); `db-setup` runs `db-init.sh` once SQL Server is healthy to seed the database.
+- Prefer running the dashboard itself via `docker compose up -d dev-dashboard` even in Local mode — it only needs the Docker socket to *check* status, not to run your app processes.
 
 ## Data Model (high level)
 
