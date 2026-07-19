@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ReqChain.API/ReqChain.API.csproj" />
+  <Project Path="ReqChain.Application/ReqChain.Application.csproj" />
+  <Project Path="ReqChain.Domain/ReqChain.Domain.csproj" />
+  <Project Path="ReqChain.Infrastructure/ReqChain.Infrastructure.csproj" />
+</Solution>

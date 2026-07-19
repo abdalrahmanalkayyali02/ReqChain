@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  backend:
+    build: 
+      context: ../backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_URLS=http://+:5000
+    depends_on:
+      - sql-server
+      - redis
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3012:3012"
+    environment:
+      - VITE_PORT=3012
+    depends_on:
+      - backend
+
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"
+
+  redis-insight:
+    image: redislabs/redisinsight:latest
+    ports:
+      - "8001:5540"
+    depends_on:
+      - redis
+
+  sql-server:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=RootPassword123! # SQL Server requires a strong password, 'root' is too weak.
+    # Note: SQL Server uses 'sa' as the sysadmin user instead of 'root'.
+
+  db-setup:
+    image: mcr.microsoft.com/mssql-tools
+    depends_on:
+      - sql-server
+    environment:
+      - SA_PASSWORD=RootPassword123!
+    volumes:
+      - ./db-init.sh:/db-init.sh
+    command: /bin/bash /db-init.sh
+
+  cloudbeaver:
+    image: dbeaver/cloudbeaver:latest
+    ports:
+      - "8978:8978"
+    depends_on:
+      - sql-server
+
+  nginx:
+    image: nginx:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - frontend
+
+  dev-dashboard:
+    build:
+      context: ./dev-dashboard
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ../:/app/project
+    environment:
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - COMPOSE_FILE_PATH=/app/project/reqChainDev/docker-compose.yml
