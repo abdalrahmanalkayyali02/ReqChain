@@ -57,32 +57,15 @@ ReqChain.Backend/
 ├── src/
 │   ├── ReqChain.Domain/
 │   │   ├── Entities/
-│   │   │   ├── Requirement.cs
-│   │   │   ├── BusinessPlan.cs
-│   │   │   ├── TechnicalPlan.cs
-│   │   │   └── Dependency.cs
 │   │   ├── Enums/
-│   │   │   ├── RequirementStatus.cs
-│   │   │   ├── PlanStatus.cs
-│   │   │   └── DependencyType.cs
 │   │   ├── ValueObjects/
 │   │   ├── Common/
-│   │   │   ├── BaseEntity.cs          # Id, audit fields
-│   │   │   └── AuditableEntity.cs
 │   │   └── Exceptions/
-│   │       └── DomainException.cs
-│   │
 │   ├── ReqChain.Application/
 │   │   ├── Common/
 │   │   │   ├── Interfaces/
-│   │   │   │   ├── IApplicationDbContext.cs
-│   │   │   │   ├── IRequirementRepository.cs
-│   │   │   │   ├── IDependencyGraphService.cs
-│   │   │   │   └── ICurrentUserService.cs
-│   │   │   ├── Behaviors/                # MediatR pipeline behaviors
-│   │   │   │   ├── ValidationBehavior.cs
-│   │   │   │   └── LoggingBehavior.cs
-│   │   │   ├── Mappings/                 # AutoMapper profiles
+│   │   │   ├── Behaviors/
+│   │   │   ├── Mappings/
 │   │   │   └── Exceptions/
 │   │   ├── Requirements/
 │   │   │   ├── Commands/
@@ -101,51 +84,25 @@ ReqChain.Backend/
 │   │   │   ├── Commands/
 │   │   │   ├── Queries/
 │   │   │   └── Dtos/
-│   │   ├── Dependencies/
-│   │   │   ├── Commands/
-│   │   │   │   ├── CreateDependency/     # includes cycle-validation
-│   │   │   │   └── DeleteDependency/
-│   │   │   ├── Queries/
-│   │   │   │   └── GetDependencyGraph/
-│   │   │   └── Dtos/
-│   │   └── DependencyInjection.cs        # AddApplication() extension
-│   │
+│   │   └── Dependencies/
+│   │       ├── Commands/
+│   │       │   ├── CreateDependency/
+│   │       │   └── DeleteDependency/
+│   │       ├── Queries/
+│   │       └── Dtos/
 │   ├── ReqChain.Infrastructure/
 │   │   ├── Persistence/
-│   │   │   ├── ApplicationDbContext.cs
-│   │   │   ├── Configurations/            # EF Core entity configs (Fluent API)
-│   │   │   │   ├── RequirementConfiguration.cs
-│   │   │   │   ├── BusinessPlanConfiguration.cs
-│   │   │   │   ├── TechnicalPlanConfiguration.cs
-│   │   │   │   └── DependencyConfiguration.cs
+│   │   │   ├── Configurations/
 │   │   │   ├── Migrations/
-│   │   │   └── Interceptors/              # audit fields auto-fill
+│   │   │   └── Interceptors/
 │   │   ├── Repositories/
-│   │   │   ├── RequirementRepository.cs
-│   │   │   ├── BusinessPlanRepository.cs
-│   │   │   ├── TechnicalPlanRepository.cs
-│   │   │   └── DependencyRepository.cs
 │   │   ├── Services/
-│   │   │   ├── DependencyGraphService.cs  # cycle detection, traversal
-│   │   │   └── ProgressRollupService.cs
-│   │   ├── Identity/                      # auth, current user
-│   │   └── DependencyInjection.cs         # AddInfrastructure() extension
-│   │
+│   │   └── Identity/
 │   └── ReqChain.Api/
 │       ├── Controllers/
-│       │   ├── RequirementsController.cs
-│       │   ├── BusinessPlansController.cs
-│       │   ├── TechnicalPlansController.cs
-│       │   └── DependenciesController.cs
 │       ├── Middlewares/
-│       │   └── ExceptionHandlingMiddleware.cs
 │       ├── Filters/
-│       ├── Extensions/
-│       │   └── SwaggerConfiguration.cs
-│       ├── appsettings.json
-│       ├── appsettings.Development.json
-│       └── Program.cs                     # composition root, DI wiring
-│
+│       └── Extensions/
 ├── tests/
 │   ├── ReqChain.UnitTests/
 │   │   ├── Domain/
@@ -156,20 +113,11 @@ ReqChain.Backend/
 │   │       └── Dependencies/
 │   ├── ReqChain.IntegrationTests/
 │   │   ├── Persistence/
-│   │   └── Api/                          # WebApplicationFactory-based
+│   │   └── Api/
 │   └── ReqChain.E2ETests/
 │       └── Scenarios/
-│
 ├── docs/
-│   ├── erd.md
-│   └── architecture.md
-│
-├── api-docs/
-│   ├── openapi.json
-│   └── postman-collection.json
-│
-├── ReqChain.sln
-└── README.md
+└── api-docs/
 ```
 
 **Layer dependency rule:** `Domain` ← `Application` ← `Infrastructure` ← `Api`
@@ -188,94 +136,63 @@ ReqChain.Backend/
 ReqChain.Frontend/
 ├── src/
 │   ├── app/
-│   │   ├── App.tsx
-│   │   ├── routes.tsx
-│   │   ├── providers/               # QueryClientProvider, ThemeProvider, etc.
-│   │   └── store/                   # root store setup (if using Redux/Zustand)
-│   │
+│   │   ├── providers/
+│   │   └── store/
 │   ├── features/
 │   │   ├── requirements/
 │   │   │   ├── components/
-│   │   │   │   ├── RequirementList.tsx
-│   │   │   │   ├── RequirementForm.tsx
-│   │   │   │   └── RequirementCard.tsx
 │   │   │   ├── hooks/
-│   │   │   │   ├── useRequirements.ts
-│   │   │   │   └── useRequirementForm.ts
 │   │   │   ├── api/
-│   │   │   │   └── requirements.api.ts
 │   │   │   ├── types/
-│   │   │   │   └── requirement.types.ts
-│   │   │   ├── store/                # feature-local state slice, if needed
+│   │   │   ├── store/
 │   │   │   ├── utils/
-│   │   │   ├── tests/
-│   │   │   │   ├── unit/
-│   │   │   │   ├── integration/
-│   │   │   │   └── e2e/
-│   │   │   └── index.ts              # public exports for this feature
-│   │   │
+│   │   │   └── tests/
+│   │   │       ├── unit/
+│   │   │       ├── integration/
+│   │   │       └── e2e/
 │   │   ├── business-plans/
 │   │   │   ├── components/
 │   │   │   ├── hooks/
 │   │   │   ├── api/
 │   │   │   ├── types/
-│   │   │   ├── tests/
-│   │   │   │   ├── unit/
-│   │   │   │   ├── integration/
-│   │   │   │   └── e2e/
-│   │   │   └── index.ts
-│   │   │
+│   │   │   └── tests/
+│   │   │       ├── unit/
+│   │   │       ├── integration/
+│   │   │       └── e2e/
 │   │   ├── technical-plans/
 │   │   │   ├── components/
 │   │   │   ├── hooks/
 │   │   │   ├── api/
 │   │   │   ├── types/
-│   │   │   ├── tests/
-│   │   │   │   ├── unit/
-│   │   │   │   ├── integration/
-│   │   │   │   └── e2e/
-│   │   │   └── index.ts
-│   │   │
+│   │   │   └── tests/
+│   │   │       ├── unit/
+│   │   │       ├── integration/
+│   │   │       └── e2e/
 │   │   └── dependencies/
 │   │       ├── components/
-│   │       │   ├── DependencyGraph.tsx   # graph/visualization view
-│   │       │   └── DependencyForm.tsx
 │   │       ├── hooks/
 │   │       ├── api/
 │   │       ├── types/
-│   │       ├── tests/
-│   │       │   ├── unit/
-│   │       │   ├── integration/
-│   │       │   └── e2e/
-│   │       └── index.ts
-│   │
+│   │       └── tests/
+│   │           ├── unit/
+│   │           ├── integration/
+│   │           └── e2e/
 │   ├── shared/
-│   │   ├── components/              # Button, Modal, Table, DatePicker, etc.
-│   │   ├── hooks/                   # useDebounce, usePagination, etc.
-│   │   ├── layouts/                 # AppLayout, AuthLayout
-│   │   ├── lib/                     # axios instance, query client config
-│   │   ├── types/                   # shared/global types
+│   │   ├── components/
+│   │   ├── hooks/
+│   │   ├── layouts/
+│   │   ├── lib/
+│   │   ├── types/
 │   │   ├── utils/
 │   │   └── constants/
-│   │
-│   ├── assets/
-│   │   ├── icons/
-│   │   └── styles/
-│   │
-│   └── main.tsx
-│
+│   └── assets/
+│       ├── icons/
+│       └── styles/
 ├── tests/
-│   ├── setup/                       # global test config (jest.setup.ts / vitest.setup.ts)
-│   └── e2e/                         # cross-feature e2e (Playwright/Cypress)
+│   ├── setup/
+│   └── e2e/
 │       └── scenarios/
-│
-├── public/
-├── .env
-├── .env.example
-├── tsconfig.json
-├── vite.config.ts (or next.config.js)
-├── package.json
-└── README.md
+└── public/
 ```
 
 **Frontend conventions:**
